@@ -26,7 +26,7 @@ button{cursor:pointer}
 .rots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
 .rot{padding:6px;min-width:0}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;border-top:4px double #fff;margin-top:4px;padding-top:3px;font-size:11px}
-.mini span{background:#c7742f;border-radius:3px;padding:4px 1px;overflow:hidden;white-space:nowrap;color:#fff;min-height:40px}
+.mini>span{background:#c7742f;border-radius:3px;padding:4px 1px;overflow:hidden;white-space:nowrap;color:#fff;min-height:40px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .chips button{padding:5px 9px;font-size:13px;border-radius:20px}
 .chips [aria-pressed=true]{background:#f2c14e;color:#000;font-weight:700}
@@ -53,6 +53,10 @@ fieldset.off{filter:grayscale(1);opacity:.5;border-style:dashed}
 .rm{display:block;font-size:12px}
 .rot.top{border:3px solid #2fbf4a;background:#123d1b}
 .rot.flop{border:3px solid #e5342b;background:#46120f}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav .ic{width:24px;height:24px}
+.d{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:2px;border:1px solid #fff8}
+.info{display:inline-block;width:1.2em;height:1.2em;border:1.5px solid currentColor;border-radius:50%;text-align:center;line-height:1.1em;font-size:12px}
 .tag{white-space:nowrap;background:#000b;border-radius:6px;padding:0 6px;font-size:13px}
 .list{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .row{display:flex;align-items:center;gap:10px;text-align:left;width:100%}
@@ -82,16 +86,16 @@ nav a[aria-current=page]{color:#f2c14e;font-weight:700}
 .big{width:92%;gap:10px;padding:4px 10px}.big span{width:66px}.big b{font-size:28px;width:36px}.big input{flex:1;min-width:0;accent-color:#f2c14e}
 [hidden]{display:none!important}
 </style>
-<h1 id="titre">🏐 Volley Team</h1>
+<h1 id="titre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 0 9M12 12c3 1 6 3 7.5 5M12 12c-3 1-6 2-9 0M15 3.5c3 3 4.5 6 4.8 10M4.5 17c4 2 7 2.5 10 1.5M4 8c2-3 5-4 8-3"/></svg> Volley Team</h1>
 <section id="v-accueil" class="menu">
-<a href="#entrainement">🏋️ Entraînement<small>2 terrains, place les joueurs où tu veux</small></a>
-<a href="#match">🏆 Match<small>Ton équipe contre l'équipe en face</small></a>
-<a href="#joueurs">👥 Joueurs<small>Postes et stats</small></a>
-<a href="#adversaires">🆚 Adversaires<small>Nom, attaque et défense de chaque équipe</small></a>
+<a href="#entrainement"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M6 7v10M3.5 9v6M18 7v10M20.5 9v6"/></svg> Entraînement<small>2 terrains, place les joueurs où tu veux</small></a>
+<a href="#match"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H3.5c0 3 1.5 4.5 4 4.5M17 6h3.5c0 3-1.5 4.5-4 4.5M12 14v4M8 20h8"/></svg> Match<small>Ton équipe contre l'équipe en face</small></a>
+<a href="#joueurs"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.5c2.5.7 4 2.5 4 5.5"/></svg> Joueurs<small>Postes et stats</small></a>
+<a href="#adversaires"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 7.5 8 9 4.5-1.5 8-4 8-9V6ZM8.5 9l7 7M15.5 9l-7 7"/></svg> Adversaires<small>Nom, attaque et défense de chaque équipe</small></a>
 </section>
 <section id="v-jeu">
 <label style="justify-content:flex-start">Stat affichée <select id="stat"></select></label>
-<p style="margin:4px 0">🟢 84 et plus · 🟠 80 à 83 · 🔴 moins de 80</p>
+<p style="margin:4px 0"><i class="d" style="background:#2fbf4a"></i> 84 et plus · <i class="d" style="background:#ff9514"></i> 80 à 83 · <i class="d" style="background:#e5342b"></i> moins de 80</p>
 <label id="choix" style="justify-content:flex-start">Adversaire <select id="quel"></select></label>
 <div id="adv"></div>
 <div id="proba" aria-live="polite"></div>
@@ -111,7 +115,7 @@ nav a[aria-current=page]{color:#f2c14e;font-weight:700}
 <details><summary>Sauvegarde</summary>
 <textarea id="code" aria-label="Code de sauvegarde"></textarea>
 <p><button id="exp">Créer le code</button> <button id="imp">Charger</button> <button id="reset">Remettre les stats de départ</button> <span id="msg"></span></p></details>
-<nav><a href="#accueil"><b>🏠</b>Accueil</a><a href="#entrainement"><b>🏋️</b>Entraînement</a><a href="#match"><b>🏆</b>Match</a><a href="#joueurs"><b>👥</b>Joueurs</a><a href="#adversaires"><b>🆚</b>Adversaires</a></nav>
+<nav><a href="#accueil"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h5v-6h3v6h5V10"/></svg></b>Accueil</a><a href="#entrainement"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M6 7v10M3.5 9v6M18 7v10M20.5 9v6"/></svg></b>Entraînement</a><a href="#match"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H3.5c0 3 1.5 4.5 4 4.5M17 6h3.5c0 3-1.5 4.5-4 4.5M12 14v4M8 20h8"/></svg></b>Match</a><a href="#joueurs"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.5c2.5.7 4 2.5 4 5.5"/></svg></b>Joueurs</a><a href="#adversaires"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 7.5 8 9 4.5-1.5 8-4 8-9V6ZM8.5 9l7 7M15.5 9l-7 7"/></svg></b>Adversaires</a></nav>
 <dialog id="dlg"></dialog>
 <script>
 const GROUPS=[["Réception",[["rt","technique"],["mo","mobilité"],["po","positionnement"]]],
@@ -166,7 +170,7 @@ const label=(id,pos)=>{const [n,c]=role(pos),u=utiles(id,c);if(!u.length)return 
  if(n==="Serv/Récep"){if(!voit(id,"Service"))return "Récep";if(!voit(id,"Réception"))return "Service"}return n};
 const txt=v=>v??"–";
 const color=v=>v==null?"#8a8a8a":v>=84?"#2fbf4a":v>=80?"#ff9514":"#e5342b";
-const dot=v=>v==null?"⚪":v>=84?"🟢":v>=80?"🟠":"🔴";
+const dot=v=>`<i class="d" style="background:${v==null?"#8a8a8a":v>=84?"#2fbf4a":v>=80?"#ff9514":"#e5342b"}"></i>`;
 const token=(id,k,st="")=>{const v=score(id,k),on=S.pos[id],c=color(v),paint=on||k!=="auto";
  return `<button class="pl" data-id="${id}" style="${st}">${S.role[id].length?`<span class="poste">${S.role[id][0]}</span>`:""}<img src="img/${id}-a.jpg" alt="" style="${paint?`border:4px solid ${c}`:""}"><span class="tag" style="${paint?`background:${c};color:#000`:""}">${byId(id).nom} <b>${txt(v)}</b></span>${on&&k!=="gen"?`<small class="base">Base ${S.s[id].gen}</small>`:""}${on&&k==="auto"?`<small class="role">${label(id,on)==="Serv/Récep"?`${dot(avg([S.s[id].sg,S.s[id].sd]))}Serv ${avg([S.s[id].sg,S.s[id].sd])} ${dot(avg(REC.map(c=>S.s[id][c])))}Récep ${avg(REC.map(c=>S.s[id][c]))}`:label(id,on)}</small>`:""}</button>`};
 const ADV=[["advAtt","Attaque"],["advDef","Défense"]];
@@ -174,7 +178,7 @@ const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&qu
 const nomAdv=()=>S.advs[S.sel]?esc(S.advs[S.sel].n):"Équipe en face";
 function choisir(i){S.sel=i;const t=S.advs[i];if(t){S.advAtt=t.a;S.advDef=t.d}save()}
 function listeAdv(){$("quel").innerHTML=`<option value="-1">Sans nom</option>`+S.advs.map((t,i)=>`<option value="${i}">${esc(t.n)}</option>`).join("");$("quel").value=S.sel;
- $("advs").innerHTML=S.advs.length?S.advs.map((t,i)=>`<fieldset><legend>${esc(t.n)}</legend>${[["a","Attaque"],["d","Défense"]].map(([k,n])=>`<div class="st"><span>${n}</span><input type="range" min="40" max="99" value="${t[k]}" data-i="${i}" data-k="${k}" aria-label="${n}"><b>${t[k]}</b></div>`).join("")}<button data-jouer="${i}">🏆 Jouer contre</button> <button data-suppr="${i}">Supprimer</button></fieldset>`).join(""):"<p>Aucun adversaire. Écris un nom puis « Ajouter ».</p>"}
+ $("advs").innerHTML=S.advs.length?S.advs.map((t,i)=>`<fieldset><legend>${esc(t.n)}</legend>${[["a","Attaque"],["d","Défense"]].map(([k,n])=>`<div class="st"><span>${n}</span><input type="range" min="40" max="99" value="${t[k]}" data-i="${i}" data-k="${k}" aria-label="${n}"><b>${t[k]}</b></div>`).join("")}<button data-jouer="${i}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H3.5c0 3 1.5 4.5 4 4.5M17 6h3.5c0 3-1.5 4.5-4 4.5M12 14v4M8 20h8"/></svg> Jouer contre</button> <button data-suppr="${i}">Supprimer</button></fieldset>`).join(""):"<p>Aucun adversaire. Écris un nom puis « Ajouter ».</p>"}
 const moy=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 // pourcentage de victoire : uniquement la note de base des joueurs sur le terrain (la place ne compte pas)
 function force(i){const v=P.filter(p=>S.pos[p.id]?.[0]===i).map(p=>S.s[p.id].gen);return [v.length?v.reduce((a,b)=>a+b,0)/v.length:null,v.length]}
@@ -194,7 +198,7 @@ function render(){
  const terrains=mode==="match"?[0]:[0,1];
  $("adv").innerHTML=mode!=="match"?"":`<div class="head"><span>${nomAdv()}</span></div><div class="court"><div class="line"></div>${ADV.map(([k,n])=>`<label class="big"><span>${n}</span><b data-b="${k}" style="color:${color(S[k])}">${S[k]}</b><input type="range" min="40" max="99" value="${S[k]}" data-adv="${k}" aria-label="${n} de leur équipe"></label>`).join("")}</div><div class="net"></div>`;
  $("courts").innerHTML=terrains.map(i=>{const t=P.filter(p=>S.pos[p.id]?.[0]===i),v=t.map(p=>score(p.id,k)).filter(x=>x!=null);
-  return `<div><div class="head"><span>${mode==="match"?"Notre équipe":"Équipe "+"AB"[i]} (${t.length})</span><span class="moy" tabindex="0"><u>Moyenne ${v.length?avg(v):"–"}</u> ⓘ<span class="detail">${[["Attaque",["ac","al"]],["Réception",REC],["Contre",["co"]],["Service",["sg","sd"]]].map(([n,c])=>{if(!t.length)return `${n} –`;const q=t.filter(p=>utiles(p.id,c).length);if(!q.length)return `<span>${n} –</span>`;const m=avg(q.map(p=>avg(c.map(x=>S.s[p.id][x]))));return `<span>${dot(m)} ${n} <b>${m}</b></span>`}).join("")}</span></span></div><div class="net"></div><div class="court" data-c="${i}"><div class="line"></div>${SPOTS.map(([x,y],n)=>`<span class="zone" style="left:${x}%;top:${y}%">${n+1}</span>`).join("")}${t.map(p=>token(p.id,k,`left:${S.pos[p.id][1]}%;top:${S.pos[p.id][2]}%`)).join("")}</div></div>`}).join("");
+  return `<div><div class="head"><span>${mode==="match"?"Notre équipe":"Équipe "+"AB"[i]} (${t.length})</span><span class="moy" tabindex="0"><u>Moyenne ${v.length?avg(v):"–"}</u> <i class="info">i</i><span class="detail">${[["Attaque",["ac","al"]],["Réception",REC],["Contre",["co"]],["Service",["sg","sd"]]].map(([n,c])=>{if(!t.length)return `${n} –`;const q=t.filter(p=>utiles(p.id,c).length);if(!q.length)return `<span>${n} –</span>`;const m=avg(q.map(p=>avg(c.map(x=>S.s[p.id][x]))));return `<span>${dot(m)} ${n} <b>${m}</b></span>`}).join("")}</span></span></div><div class="net"></div><div class="court" data-c="${i}"><div class="line"></div>${SPOTS.map(([x,y],n)=>`<span class="zone" style="left:${x}%;top:${y}%">${n+1}</span>`).join("")}${t.map(p=>token(p.id,k,`left:${S.pos[p.id][1]}%;top:${S.pos[p.id][2]}%`)).join("")}</div></div>`}).join("");
  $("bench").innerHTML=P.filter(p=>!S.pos[p.id]).map(p=>token(p.id,k)).join("");
  $("postes").innerHTML=[...POSTES,""].map(n=>`<div class="box" data-box="${n}"><b>${n||"Sans poste"}</b><div>${P.filter(p=>(S.role[p.id][0]||"")===n).map(p=>`<button class="pl" data-id="${p.id}"><img src="img/${p.id}-a.jpg" alt=""><span class="tag">${p.nom} <b>${S.s[p.id].gen}</b></span></button>`).join("")}</div></div>`).join("");
 }
@@ -251,9 +255,9 @@ $("advs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.jouer){choisir(+b.dataset.jouer);location.hash="match";return}
  const i=+b.dataset.suppr;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Confirmer la suppression";return}
  S.advs.splice(i,1);S.sel=S.sel===i?-1:S.sel>i?S.sel-1:S.sel;save();render()};
-const TITRES={adversaires:"Adversaires",accueil:"🏐 Volley Team",entrainement:"Entraînement",match:"Match",joueurs:"Joueurs"};
+const TITRES={adversaires:"Adversaires",accueil:"Volley Team",entrainement:"Entraînement",match:"Match",joueurs:"Joueurs"};
 function ecran(){const h=location.hash.slice(1);mode=TITRES[h]?h:"accueil";lier();if($("dlg").open)$("dlg").close();
- $("titre").textContent=TITRES[mode];$("v-accueil").hidden=mode!=="accueil";$("v-joueurs").hidden=mode!=="joueurs";$("v-adversaires").hidden=mode!=="adversaires";$("choix").hidden=mode!=="match";$("v-jeu").hidden=mode!=="entrainement"&&mode!=="match";
+ $("titre").textContent=TITRES[mode];if(mode==="accueil")$("titre").insertAdjacentHTML("afterbegin",'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 0 9M12 12c3 1 6 3 7.5 5M12 12c-3 1-6 2-9 0M15 3.5c3 3 4.5 6 4.8 10M4.5 17c4 2 7 2.5 10 1.5M4 8c2-3 5-4 8-3"/></svg> ');$("v-accueil").hidden=mode!=="accueil";$("v-joueurs").hidden=mode!=="joueurs";$("v-adversaires").hidden=mode!=="adversaires";$("choix").hidden=mode!=="match";$("v-jeu").hidden=mode!=="entrainement"&&mode!=="match";
  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+mode?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  render();scrollTo(0,0)}
 addEventListener("hashchange",ecran);

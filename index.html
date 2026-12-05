@@ -119,7 +119,7 @@ nav a[aria-current=page]{color:#f2c14e;font-weight:700}
 <dialog id="dlg"></dialog>
 <script>
 const GROUPS=[["Réception",[["rt","technique"],["mo","mobilité"],["po","positionnement"]]],
-["Attaque",[["ac","courte"],["al","longue"]]],["Passe",[["pn","normale"],["pc","courte"],["pa","arrière"]]],["Service",[["sg","régularité"],["sd","dangerosité"]]],
+["Attaque",[["ac","régularité"],["al","dangerosité"]]],["Passe",[["pn","normale"],["pc","courte"],["pa","arrière"]]],["Service",[["sg","régularité"],["sd","dangerosité"]]],
 ["Autres",[["co","Contre"]]]];
 const REC=["rt","mo","po"];
 const KEYS=["gen",...GROUPS.flatMap(g=>g[1].map(s=>s[0]))];

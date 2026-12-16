@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VBV2</title>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#100c06"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#100c06"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#100c06;color:#f6ecd6;font:15px/1.4 system-ui,sans-serif;padding:14px;max-width:960px;margin-inline:auto}
@@ -66,10 +66,12 @@ nav .ic{width:24px;height:24px}
 #bench .pl{position:static;transform:none}
 dialog{background:#171106;color:inherit;border:1px solid #f2c14e;border-radius:14px;width:min(430px,94vw);max-height:92vh}
 dialog img{width:100%;border-radius:10px}
+.vbar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;justify-content:flex-end;background:#171106;padding:8px 0;border-top:1px solid #3a2e12;margin-top:8px}.vbar span{flex:1;font-size:13px}.vbar .ok{background:#f2c14e;color:#000;font-weight:700}.lecture .vbar{display:none}
 fieldset{border:1px solid #4a3a16;border-radius:10px;margin:10px 0}legend{color:#f2c14e}
 label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}
 input[type=number]{width:76px;text-align:center}
 textarea{width:100%;height:70px}
+.lecture dialog .chips button,.lecture dialog input[type=range],.lecture #advs input{pointer-events:none;opacity:.6}.lecture #ajout,.lecture [data-suppr],.lecture #reset,.lecture #imp{display:none}
 </style></head><body>
 <style>
 body{padding-bottom:84px}
@@ -84,22 +86,33 @@ nav a[aria-current=page]{color:#f2c14e;font-weight:700}
 #adv .line{top:auto;bottom:36%}
 .big{position:relative;display:flex;align-items:center;gap:16px;background:#000b;border-radius:14px;padding:8px 12px}
 .big{width:92%;gap:10px;padding:4px 10px}.big span{width:66px}.big b{font-size:28px;width:36px}.big input{flex:1;min-width:0;accent-color:#f2c14e}
+.ban{background:#2a200c;border:1px solid #6b521d;border-radius:8px;padding:6px 10px;margin:0 0 10px;font-size:13px}
+.haut{display:flex;align-items:center;justify-content:space-between;gap:10px}.cpt{display:flex;align-items:center;gap:6px;background:#2a200c;color:#f2c14e;border:1px solid #f2c14e;border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}.cpt.on{background:#f2c14e;color:#000}.cpt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+#lg form{display:grid;gap:10px}#lg input{width:100%;box-sizing:border-box}#lg .bar2{display:flex;justify-content:space-between;align-items:center}#lg p{margin:0}
+.resb{display:flex;gap:8px;flex-wrap:wrap}.resb button{flex:1;min-width:130px;padding:9px}
+.lecture #res{display:none}
+.cl{width:100%;border-collapse:collapse}.cl td,.cl th{padding:6px 4px;text-align:left;border-bottom:1px solid #3a2e12}.cl th{color:#bfae86;font-size:12px;font-weight:600}.cl img{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid #f2c14e}.cl .n{font-weight:700}.cl .r{font-weight:800;color:#f2c14e;width:22px}.up{color:#2fbf4a}.dn{color:#e5342b}.eg{color:#8a8a8a}.hist li{margin:4px 0}.lecture .cb{display:none}.cl button{padding:4px 9px}
+#eq label{display:inline-flex;align-items:center;gap:6px;margin:4px 8px 4px 0}#eq .bar2{display:flex;justify-content:space-between;align-items:center}
 [hidden]{display:none!important}
 </style>
-<h1 id="titre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 0 9M12 12c3 1 6 3 7.5 5M12 12c-3 1-6 2-9 0M15 3.5c3 3 4.5 6 4.8 10M4.5 17c4 2 7 2.5 10 1.5M4 8c2-3 5-4 8-3"/></svg> VBV2</h1>
+<div class="haut"><h1 id="titre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 0 9M12 12c3 1 6 3 7.5 5M12 12c-3 1-6 2-9 0M15 3.5c3 3 4.5 6 4.8 10M4.5 17c4 2 7 2.5 10 1.5M4 8c2-3 5-4 8-3"/></svg> VBV2</h1><button id="cpt" class="cpt" hidden></button></div>
+<p id="ban" class="ban" hidden></p>
 <section id="v-accueil" class="menu">
 <img src="img/logo.jpg" alt="Logo Spartan Volley-Ball" style="width:min(220px,60%);justify-self:center;border-radius:50%">
 <a href="#entrainement"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M6 7v10M3.5 9v6M18 7v10M20.5 9v6"/></svg> Entraînement<small>2 terrains, place les joueurs où tu veux</small></a>
 <a href="#match"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H3.5c0 3 1.5 4.5 4 4.5M17 6h3.5c0 3-1.5 4.5-4 4.5M12 14v4M8 20h8"/></svg> Match<small>Ton équipe contre l'équipe en face</small></a>
 <a href="#joueurs"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.5c2.5.7 4 2.5 4 5.5"/></svg> Joueurs<small>Postes et stats</small></a>
 <a href="#adversaires"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 7.5 8 9 4.5-1.5 8-4 8-9V6ZM8.5 9l7 7M15.5 9l-7 7"/></svg> Adversaires<small>Nom, attaque et défense de chaque équipe</small></a>
+<a href="#classement"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20v-7h4v7M10 20V6h4v14M15 20v-10h4v10"/></svg> Classement<small>Meilleur ratio de victoires, remis à zéro chaque mois</small></a>
 </section>
 <section id="v-jeu">
 <label style="justify-content:flex-start">Stat affichée <select id="stat"></select></label>
 <p style="margin:4px 0"><i class="d" style="background:#2fbf4a"></i> 84 et plus · <i class="d" style="background:#ff9514"></i> 80 à 83 · <i class="d" style="background:#e5342b"></i> moins de 80</p>
 <label id="choix" style="justify-content:flex-start">Adversaire <select id="quel"></select></label>
 <div id="adv"></div>
+<p id="alea" hidden><button id="eqb">Équipes équilibrées (aléatoire)</button></p>
 <div id="proba" aria-live="polite"></div>
+<div id="res"></div>
 <div class="courts" id="courts"></div>
 <h2>Banc</h2><div id="bench"></div>
 <details id="plis"><summary><h2 style="display:inline-block">Les 6 rotations</h2></summary>
@@ -109,22 +122,26 @@ nav a[aria-current=page]{color:#f2c14e;font-weight:700}
 <section id="v-joueurs">
 <p style="color:#bfae86">Glisse un joueur dans la case de son poste. Touche-le pour ses stats.</p><div id="postes"></div>
 </section>
+<section id="v-classement"></section>
 <section id="v-adversaires">
 <form id="ajout"><input id="nom" maxlength="30" placeholder="Nom de l'équipe" aria-label="Nom de l'équipe" required> <button>Ajouter</button></form>
 <div id="advs"></div>
 </section>
 <details><summary>Sauvegarde</summary>
 <textarea id="code" aria-label="Code de sauvegarde"></textarea>
-<p><button id="exp">Créer le code</button> <button id="imp">Charger</button> <button id="reset">Remettre les stats de départ</button> <span id="msg"></span></p></details>
+<p><button id="exp">Créer le code</button> <button id="imp">Charger</button> <button id="reset">Remettre les stats de départ</button> <span id="msg"></span></p>
+</details>
 <nav><a href="#accueil"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h5v-6h3v6h5V10"/></svg></b>Accueil</a><a href="#entrainement"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M6 7v10M3.5 9v6M18 7v10M20.5 9v6"/></svg></b>Entraînement</a><a href="#match"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H3.5c0 3 1.5 4.5 4 4.5M17 6h3.5c0 3-1.5 4.5-4 4.5M12 14v4M8 20h8"/></svg></b>Match</a><a href="#joueurs"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.5c2.5.7 4 2.5 4 5.5"/></svg></b>Joueurs</a><a href="#adversaires"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 7.5 8 9 4.5-1.5 8-4 8-9V6ZM8.5 9l7 7M15.5 9l-7 7"/></svg></b>Adversaires</a></nav>
 <dialog id="dlg"></dialog>
+<dialog id="lg"></dialog>
+<dialog id="eq"></dialog>
 <script>
 const GROUPS=[["Réception",[["rt","technique"],["mo","mobilité"],["po","positionnement"]]],
 ["Attaque",[["ac","régularité"],["al","dangerosité"]]],["Passe",[["pn","normale"],["pc","courte"],["pa","arrière"]]],["Service",[["sg","régularité"],["sd","dangerosité"]]],
-["Autres",[["co","Contre"]]]];
+["Autres",[["co","Contre"]]],["Constance",[["cs","constance"]]]];
 const REC=["rt","mo","po"];
 const KEYS=["gen",...GROUPS.flatMap(g=>g[1].map(s=>s[0]))];
-const NAMES={gen:"Base"};GROUPS.forEach(([g,l])=>l.forEach(([k,n])=>NAMES[k]=g=="Autres"?n:g+" "+n));
+const NAMES={gen:"Base"};GROUPS.forEach(([g,l])=>l.forEach(([k,n])=>NAMES[k]=g=="Autres"?n:g=="Constance"?"Constance":g+" "+n));
 // id, nom, poste, n°, note, att. puissance, att. régularité, réception, mobilité, contre, service, passe longue, passe courte
 const DATA=[["abde","Abde","Pointu",9,82,82,88,79,82,78,84],["adam","Adam","R4",5,84,86,86,83,87,84,81],
 ["amory","Amory","R4-Libéro",8,78,75,77,78,79,75,80],["elie","Elie","Central",10,78,77,75,72,78,85,80],
@@ -132,7 +149,7 @@ const DATA=[["abde","Abde","Pointu",9,82,82,88,79,82,78,84],["adam","Adam","R4",
 ["mekail","Mekail","R4",8,80,78,79,84,79,79,81],["mimoune","Mimoune","Central",11,82,88,79,78,84,88,81],
 ["nida","Nida","Central-R4",4,80,80,79,84,81,79,81],["jayz","Jayz","Passeur",10,85,null,null,85,87,85,87,81,86],
 ["reda","Reda","Passeur-Pointu",6,85,null,null,88,85,83,85,86,81]];
-const P=DATA.map(([id,nom,poste,num,gen,ap,ar,r,mo,co,se,pl,pc])=>({id,nom,poste,num,d:{gen,rt:r,ac:ar??gen,al:ap??gen,pn:pl??r,pc:pc??r,pa:pl??r,co,sg:se,sd:se,mo,po:mo}}));
+const P=DATA.map(([id,nom,poste,num,gen,ap,ar,r,mo,co,se,pl,pc])=>({id,nom,poste,num,d:{gen,cs:gen,rt:r,ac:ar??gen,al:ap??gen,pn:pl??r,pc:pc??r,pa:pl??r,co,sg:se,sd:se,mo,po:mo}}));
 const SPOTS=[[78,72],[83,20],[50,20],[17,20],[17,72],[50,72]]; // postes 1 à 6
 const START=[["jayz","hedi","mimoune","reda","adam","nida"],["abde","jibril","elie","mekail","amory"]];
 const POSTES=["Passeur","R4","Pointu","Central","Libéro"];
@@ -152,7 +169,19 @@ let S=BASE();try{S=clean(JSON.parse(localStorage.getItem("volley")))}catch(e){}
 let mode="accueil";
 const donnees=()=>JSON.stringify({...S,pos:undefined}); // S.pos = formation de l'écran affiché
 const lier=()=>{S.pos=mode==="entrainement"?S.train:mode==="match"?S.match:{}};
-const save=()=>{try{localStorage.setItem("volley",donnees())}catch(e){}};
+const API=location.protocol==="https:"&&!/github\.io$/.test(location.hostname)?location.origin+"/api.php":"";
+const lien=()=>{let l={};try{l=JSON.parse(localStorage.getItem("volley-serveur"))||{}}catch(e){}l.u=l.u||API;return l};
+const coach=()=>{const l=lien();return !l.u||!!l.t};
+const ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>';
+let alerte="";const etat=t=>{alerte=t;lecture()};
+const lecture=()=>{document.body.classList.toggle("lecture",!coach());const bn=$("ban"),tx=alerte||(!coach()?"Lecture seule : connecte-toi en coach (en haut à droite) pour modifier.":"");bn.hidden=!tx;bn.textContent=tx;const l=lien(),b=$("cpt");b.hidden=!l.u;b.classList.toggle("on",!!l.t);b.innerHTML=ICO+(l.t?esc(l.n||"Coach"):"Connexion")};
+const deco=()=>{localStorage.removeItem("volley-serveur");lecture()};
+let tm,pend=false,seq=0,modif=0;const envoi=()=>{const l=lien();if(!l.u||!l.t)return;clearTimeout(tm);const n=++seq;pend=true;tm=setTimeout(()=>{const {s,role,advs}=S;fetch(l.u,{method:"POST",headers:{"Content-Type":"application/json","X-Token":l.t},body:JSON.stringify({s,role,advs})}).then(r=>{if(n===seq)pend=false;if(r.ok)etat("");else if(r.status===401){deco();ouvrirLogin("Session expirée : reconnecte-toi")}else etat("Erreur serveur : modification non enregistrée")},()=>{if(n===seq)pend=false;etat("Hors ligne : modification enregistrée sur cet appareil seulement")})},800)};
+const save=()=>{modif++;try{localStorage.setItem("volley",donnees())}catch(e){}envoi()};
+function recevoir(){const l=lien();if(!l.u)return;const m0=modif;fetch(l.u).then(r=>r.json()).then(x=>{if(Array.isArray(x.pts))H=x.pts;if(x.vide){etat("");envoi();return}
+ // une modification est en cours ou vient d'être faite : on ne l'écrase pas avec les anciennes valeurs du serveur
+ if(pend||modif!==m0||$("dlg").open){if(mode==="classement")rangs();etat("");return}
+ const loc=JSON.parse(donnees());S=clean({...loc,s:x.s,role:x.role,advs:x.advs});lier();localStorage.setItem("volley",donnees());render();lecture();etat("")}).catch(()=>etat("Hors ligne : stats de cet appareil"))}
 const $=id=>document.getElementById(id),byId=id=>P.find(p=>p.id===id);
 $("stat").innerHTML=`<option value="auto">Selon la place (couleurs)</option>`+KEYS.map(k=>`<option value="${k}">${NAMES[k]}</option>`).join("");
 // note selon la place : avant = attaque + contre, zone 1 = service + réception (50/50), reste de l'arrière = réception
@@ -160,13 +189,13 @@ const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
 // catégories visibles selon le ou les postes (aucun poste = tout)
 // central : pas de réception si un libéro est sur le terrain de son équipe
 const libero=id=>!!S.pos[id]&&P.some(p=>p.id!==id&&S.pos[p.id]?.[0]===S.pos[id][0]&&S.role[p.id].includes("Libéro"));
-const voit=(id,g)=>{if(g==="Réception"&&S.role[id].includes("Central")&&libero(id))return false;return !S.role[id].length||S.role[id].some(r=>VOIT[r].includes(g))};
+const voit=(id,g)=>{if(g==="Constance")return true;if(g==="Réception"&&S.role[id].includes("Central")&&libero(id))return false;return !S.role[id].length||S.role[id].some(r=>VOIT[r].includes(g))};
 const groupe=k=>GROUPS.find(g=>g[1].some(s=>s[0]===k))?.[0];
 const utiles=(id,codes)=>codes.filter(k=>voit(id,groupe(k)));
 const role=([,x,y])=>y<=40?["Att/Contre",["ac","al","co"]]:x>=66?["Serv/Récep",["sg","sg","sg","sd","sd","sd",...REC,...REC]]:["Récep",REC];
 const noteA=(id,pos)=>{const c=utiles(id,role(pos)[1]);return c.length?avg(c.map(x=>S.s[id][x])):null};
 // base = moyenne des catégories qui comptent pour le poste
-const base=id=>{const l=GROUPS.filter(([g])=>!S.role[id].length?g!=="Passe":S.role[id].some(r=>VOIT[r].includes(g)));
+const base=id=>{const l=GROUPS.filter(([g])=>g==="Constance"||(!S.role[id].length?g!=="Passe":S.role[id].some(r=>VOIT[r].includes(g))));
  return Math.round(l.reduce((t,[,c])=>t+c.reduce((a,[k])=>a+S.s[id][k],0)/c.length,0)/l.length)};
 const val=(id,k)=>k==="gen"?base(id):S.s[id][k];
 const score=(id,k)=>k!=="auto"?(k==="gen"||voit(id,groupe(k))?val(id,k):null):S.pos[id]?noteA(id,S.pos[id]):base(id);
@@ -198,12 +227,14 @@ function proba(){const el=$("proba");
 function render(){
  listeAdv();
  proba();
+ resultats();
+ if(mode==="classement")rangs();
  rotations();
  const k=$("stat").value;
  const terrains=mode==="match"?[0]:[0,1];
  $("adv").innerHTML=mode!=="match"?"":`<div class="head"><span>${nomAdv()}</span></div><div class="court"><div class="line"></div>${ADV.map(([k,n])=>`<label class="big"><span>${n}</span><b data-b="${k}" style="color:${color(S[k])}">${S[k]}</b><input type="range" min="40" max="99" value="${S[k]}" data-adv="${k}" aria-label="${n} de leur équipe"></label>`).join("")}</div><div class="net"></div>`;
  $("courts").innerHTML=terrains.map(i=>{const t=P.filter(p=>S.pos[p.id]?.[0]===i),v=t.map(p=>score(p.id,k)).filter(x=>x!=null);
-  return `<div><div class="head"><span>${mode==="match"?"Notre équipe":"Équipe "+"AB"[i]} (${t.length})</span><span class="moy" tabindex="0"><u>Moyenne ${v.length?avg(v):"–"}</u> <i class="info">i</i><span class="detail">${[["Attaque",["ac","al"]],["Réception",REC],["Contre",["co"]],["Service",["sg","sd"]]].map(([n,c])=>{if(!t.length)return `${n} –`;const q=t.filter(p=>utiles(p.id,c).length);if(!q.length)return `<span>${n} –</span>`;const m=avg(q.map(p=>avg(c.map(x=>S.s[p.id][x]))));return `<span>${dot(m)} ${n} <b>${m}</b></span>`}).join("")}</span></span></div><div class="net"></div><div class="court" data-c="${i}"><div class="line"></div>${SPOTS.map(([x,y],n)=>`<span class="zone" style="left:${x}%;top:${y}%">${n+1}</span>`).join("")}${t.map(p=>token(p.id,k,`left:${S.pos[p.id][1]}%;top:${S.pos[p.id][2]}%`)).join("")}</div></div>`}).join("");
+  return `<div><div class="head"><span>${mode==="match"?"Notre équipe":"Équipe "+"AB"[i]} (${t.length})</span><span class="moy" tabindex="0"><u>Moyenne ${v.length?avg(v):"–"}</u> <i class="info">i</i><span class="detail">${[["Attaque",["ac","al"]],["Réception",REC],["Contre",["co"]],["Service",["sg","sd"]],["Constance",["cs"]]].map(([n,c])=>{if(!t.length)return `${n} –`;const q=t.filter(p=>utiles(p.id,c).length);if(!q.length)return `<span>${n} –</span>`;const m=avg(q.map(p=>avg(c.map(x=>S.s[p.id][x]))));return `<span>${dot(m)} ${n} <b>${m}</b></span>`}).join("")}</span></span></div><div class="net"></div><div class="court" data-c="${i}"><div class="line"></div>${SPOTS.map(([x,y],n)=>`<span class="zone" style="left:${x}%;top:${y}%">${n+1}</span>`).join("")}${t.map(p=>token(p.id,k,`left:${S.pos[p.id][1]}%;top:${S.pos[p.id][2]}%`)).join("")}</div></div>`}).join("");
  $("bench").innerHTML=P.filter(p=>!S.pos[p.id]).map(p=>token(p.id,k)).join("");
  $("postes").innerHTML=[...POSTES,""].map(n=>`<div class="box" data-box="${n}"><b>${n||"Sans poste"}</b><div>${P.filter(p=>(S.role[p.id][0]||"")===n).map(p=>`<button class="pl" data-id="${p.id}"><img src="img/${p.id}-a.jpg" alt=""><span class="tag">${p.nom} <b>${base(p.id)}</b></span></button>`).join("")}</div></div>`).join("");
 }
@@ -227,7 +258,7 @@ document.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.p)retur
 document.addEventListener("pointerup",e=>{if(!drag||e.pointerId!==drag.p)return;const {id,moved}=drag;drag=null;
  if(mode==="joueurs"){if(!moved)return open_(id);
   const box=[...document.querySelectorAll(".box")].find(el=>{const r=el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});
-  if(box){S.role[id]=box.dataset.box?[box.dataset.box]:[];save()}const y=scrollY;render();return scrollTo(0,y)}
+  if(box&&coach()){S.role[id]=box.dataset.box?[box.dataset.box]:[];save()}const y=scrollY;render();return scrollTo(0,y)}
  if(!moved)return;
  const inside=el=>{const r=el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
  const c=[...document.querySelectorAll("#courts .court")].find(inside);
@@ -236,40 +267,137 @@ document.addEventListener("pointerup",e=>{if(!drag||e.pointerId!==drag.p)return;
  else if(inside($("bench")))delete S.pos[id];
  save();render()});
 document.addEventListener("pointercancel",()=>{drag=null;render()});
+let orig="",origId="";const sale=id=>JSON.stringify(S.s[id])!==orig;
+const msg=(t,ko)=>{const m=$("vmsg");if(m){m.textContent=t;m.style.color=ko?"#e5342b":"#2fbf4a"}};
 function open_(id){const p=byId(id),d=$("dlg"),y=d.open&&d.dataset.id===id?d.scrollTop:0;d.dataset.id=id;
  d.innerHTML=`<div class="bar"><button data-nav="-1" aria-label="Joueur précédent">◀</button><b>${p.nom} #${p.num}</b><button data-nav="1" aria-label="Joueur suivant">▶</button><button data-x aria-label="Fermer">✕</button></div>
  <div class="chips">${POSTES.map(n=>`<button data-r="${n}" aria-pressed="${S.role[id].includes(n)}">${n}</button>`).join("")}</div>
  <p>Base : <b class="nb">${base(id)}</b> (calculée avec les stats)</p>
- ${GROUPS.map(([g,l])=>`<fieldset class="${voit(id,g)?"":"off"}"><legend>${g==="Autres"?"Contre":g}${!voit(id,g)?" · ne compte pas":g==="Réception"&&S.role[id].includes("Central")?" · ne compte pas si libéro sur le terrain":""}</legend>${l.map(([k,n])=>`<div class="st"><span>${g==="Autres"?"":n}</span><input type="range" min="40" max="99" data-k="${k}" value="${val(id,k)}" aria-label="${NAMES[k]}"><b data-v="${k}">${val(id,k)}</b></div>`).join("")}</fieldset>`).join("")}
- <img src="img/${id}.jpg" alt="Carte d'origine de ${p.nom}">`;
+ ${GROUPS.map(([g,l])=>`<fieldset class="${voit(id,g)?"":"off"}"><legend>${g==="Autres"?"Contre":g}${!voit(id,g)?" · ne compte pas":g==="Réception"&&S.role[id].includes("Central")?" · ne compte pas si libéro sur le terrain":""}</legend>${l.map(([k,n])=>`<div class="st"><span>${g==="Autres"||g==="Constance"?"":n}</span><input type="range" min="40" max="99" data-k="${k}" value="${val(id,k)}" aria-label="${NAMES[k]}"><b data-v="${k}">${val(id,k)}</b></div>`).join("")}</fieldset>`).join("")}
+ <img src="img/${id}.jpg" alt="Carte d'origine de ${p.nom}">
+ <div class="vbar"><span id="vmsg"></span><button type="button" data-ann>Annuler</button><button type="button" data-val class="ok">Valider</button></div>`;
+ if(!d.open||origId!==id){orig=JSON.stringify(S.s[id]);origId=id}
  if(!d.open)d.showModal();d.scrollTop=y}
-const regle=(k,v)=>{const d=$("dlg"),id=d.dataset.id;S.s[id][k]=clamp(v);d.querySelector(`[data-v="${k}"]`).textContent=S.s[id][k];d.querySelector(`input[data-k="${k}"]`).value=S.s[id][k];d.querySelector(".nb").textContent=base(id);save();render()};
+const regle=(k,v)=>{if(!coach())return;const d=$("dlg"),id=d.dataset.id;S.s[id][k]=clamp(v);d.querySelector(`[data-v="${k}"]`).textContent=S.s[id][k];d.querySelector(`input[data-k="${k}"]`).value=S.s[id][k];d.querySelector(".nb").textContent=base(id);msg("Modifications non validées",1);render()};
 $("dlg").oninput=e=>regle(e.target.dataset.k,e.target.value);
 $("dlg").onclick=e=>{const d=$("dlg"),id=d.dataset.id,b=e.target.closest("button");
- if(!b){const r=d.getBoundingClientRect();if(e.target===d&&(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right))d.close();return}
- if("x" in b.dataset)d.close();
- else if(b.dataset.nav){const n=P.findIndex(p=>p.id===id);open_(P[(n+ +b.dataset.nav+P.length)%P.length].id)}
- else if(b.dataset.r){S.role[id]=S.role[id].includes(b.dataset.r)?[]:[b.dataset.r];save();render();open_(id)}};
+ const bloque=()=>{if(coach()&&sale(id)){msg("Valide ou annule d'abord",1);return true}return false};
+ if(!b){const r=d.getBoundingClientRect();if(e.target===d&&(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)&&!bloque())d.close();return}
+ if("x" in b.dataset){if(!bloque())d.close()}
+ else if(b.dataset.nav){if(bloque())return;const n=P.findIndex(p=>p.id===id);open_(P[(n+ +b.dataset.nav+P.length)%P.length].id)}
+ else if("ann" in b.dataset){S.s[id]=JSON.parse(orig);render();open_(id);msg("Modifications annulées")}
+ else if("val" in b.dataset){if(!coach())return;
+  const ok=KEYS.every(k=>k==="gen"||(Number.isInteger(S.s[id][k])&&S.s[id][k]>=40&&S.s[id][k]<=99));
+  if(!ok){S.s[id]=JSON.parse(orig);render();open_(id);msg("Valeurs invalides : annulé",1);return}
+  if(!sale(id)){msg("Rien à enregistrer");return}
+  orig=JSON.stringify(S.s[id]);save();render();msg("Enregistré ✓")}
+ else if(b.dataset.r&&coach()){if(bloque())return;S.role[id]=S.role[id].includes(b.dataset.r)?[]:[b.dataset.r];save();render();open_(id)}};
+$("dlg").addEventListener("cancel",e=>{const id=$("dlg").dataset.id;if(coach()&&sale(id)){e.preventDefault();msg("Valide ou annule d'abord",1)}});
+$("dlg").addEventListener("close",()=>{const id=origId;if(id&&orig&&sale(id)){S.s[id]=JSON.parse(orig);render()}});
 // ouverture au clavier
 document.addEventListener("click",e=>{const el=e.target.closest("#postes .pl");if(el&&e.detail===0)open_(el.dataset.id)});
 $("stat").onchange=render;
-$("adv").oninput=e=>{const k=e.target.dataset.adv;S[k]=clamp(e.target.value);if(S.advs[S.sel])S.advs[S.sel][k==="advAtt"?"a":"d"]=S[k];const b=$("adv").querySelector(`[data-b="${k}"]`);b.textContent=S[k];b.style.color=color(S[k]);save();proba()};
+$("adv").oninput=e=>{const k=e.target.dataset.adv;S[k]=clamp(e.target.value);if(coach()&&S.advs[S.sel])S.advs[S.sel][k==="advAtt"?"a":"d"]=S[k];const b=$("adv").querySelector(`[data-b="${k}"]`);b.textContent=S[k];b.style.color=color(S[k]);save();proba()};
 $("quel").onchange=e=>{choisir(+e.target.value);render()};
-$("ajout").onsubmit=e=>{e.preventDefault();const n=$("nom").value.trim();if(!n)return;S.advs.push({n,a:80,d:80});$("nom").value="";save();render()};
-$("advs").oninput=e=>{const {i,k}=e.target.dataset,t=S.advs[i];t[k]=clamp(e.target.value);e.target.nextElementSibling.textContent=t[k];if(+i===S.sel)choisir(S.sel);else save()};
+$("ajout").onsubmit=e=>{e.preventDefault();if(!coach())return;const n=$("nom").value.trim();if(!n)return;S.advs.push({n,a:80,d:80});$("nom").value="";save();render()};
+$("advs").oninput=e=>{if(!coach())return;const {i,k}=e.target.dataset,t=S.advs[i];t[k]=clamp(e.target.value);e.target.nextElementSibling.textContent=t[k];if(+i===S.sel)choisir(S.sel);else save()};
 $("advs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.jouer){choisir(+b.dataset.jouer);location.hash="match";return}
- const i=+b.dataset.suppr;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Confirmer la suppression";return}
+ if(!coach())return;const i=+b.dataset.suppr;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Confirmer la suppression";return}
  S.advs.splice(i,1);S.sel=S.sel===i?-1:S.sel>i?S.sel-1:S.sel;save();render()};
-const TITRES={adversaires:"Adversaires",accueil:"VBV2",entrainement:"Entraînement",match:"Match",joueurs:"Joueurs"};
+const TITRES={adversaires:"Adversaires",accueil:"VBV2",entrainement:"Entraînement",match:"Match",joueurs:"Joueurs",classement:"Classement"};
 function ecran(){const h=location.hash.slice(1);mode=TITRES[h]?h:"accueil";lier();if($("dlg").open)$("dlg").close();
- $("titre").textContent=TITRES[mode];if(mode==="accueil")$("titre").insertAdjacentHTML("afterbegin",'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 0 9M12 12c3 1 6 3 7.5 5M12 12c-3 1-6 2-9 0M15 3.5c3 3 4.5 6 4.8 10M4.5 17c4 2 7 2.5 10 1.5M4 8c2-3 5-4 8-3"/></svg> ');$("v-accueil").hidden=mode!=="accueil";$("v-joueurs").hidden=mode!=="joueurs";$("v-adversaires").hidden=mode!=="adversaires";$("choix").hidden=mode!=="match";$("v-jeu").hidden=mode!=="entrainement"&&mode!=="match";
+ $("titre").textContent=TITRES[mode];if(mode==="accueil")$("titre").insertAdjacentHTML("afterbegin",'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 0 9M12 12c3 1 6 3 7.5 5M12 12c-3 1-6 2-9 0M15 3.5c3 3 4.5 6 4.8 10M4.5 17c4 2 7 2.5 10 1.5M4 8c2-3 5-4 8-3"/></svg> ');$("v-accueil").hidden=mode!=="accueil";$("v-joueurs").hidden=mode!=="joueurs";$("v-classement").hidden=mode!=="classement";$("alea").hidden=mode!=="entrainement";$("v-adversaires").hidden=mode!=="adversaires";$("choix").hidden=mode!=="match";$("v-jeu").hidden=mode!=="entrainement"&&mode!=="match";
  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+mode?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  render();scrollTo(0,0)}
 addEventListener("hashchange",ecran);
 $("exp").onclick=()=>{$("code").value=donnees();$("code").select();navigator.clipboard?.writeText($("code").value).then(()=>$("msg").textContent="Code copié",()=>{})};
-$("imp").onclick=()=>{try{const x=JSON.parse($("code").value);if(!x.s)throw 0;S=clean(x);lier();save();render();$("msg").textContent="Chargé"}catch(e){$("msg").textContent="Code invalide"}};
-let armed=false;$("reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Confirmer la remise à zéro";return}S=BASE();lier();armed=false;e.target.textContent="Remettre les stats de départ";save();render()};
-ecran();
+$("imp").onclick=()=>{if(!coach()){$("msg").textContent="Réservé aux coachs";return}try{const x=JSON.parse($("code").value);if(!x.s)throw 0;S=clean(x);lier();save();render();$("msg").textContent="Chargé"}catch(e){$("msg").textContent="Code invalide"}};
+let armed=false;$("reset").onclick=e=>{if(!coach()){$("msg").textContent="Réservé aux coachs";return}if(!armed){armed=true;e.target.textContent="Confirmer la remise à zéro";return}S=BASE();lier();armed=false;e.target.textContent="Remettre les stats de départ";save();render()};
+
+// ===== Classement du mois : +1 victoire / -1 défaite, remis à zéro chaque mois, podiums gardés =====
+let H=[];try{H=JSON.parse(localStorage.getItem("volley-pts"))||[]}catch(e){}   // [date, joueur, +1/-1, lot]
+const moisDe=d=>String(d).slice(0,7);
+const maintenant=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`};
+const moisNom=m=>{const [y,n]=m.split("-"),t=new Date(+y,n-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)};
+function totaux(m){const T={},V={},D={};P.forEach(p=>{T[p.id]=0;V[p.id]=0;D[p.id]=0});for(const [d,j,v] of H)if(moisDe(d)===m&&j in T){T[j]+=v;v>0?V[j]++:D[j]++}return {T,V,D}}
+const ratio=(V,D,id)=>V[id]+D[id]?V[id]/(V[id]+D[id]):-1;
+const classer=(V,D)=>P.map(p=>p.id).sort((a,b)=>ratio(V,D,b)-ratio(V,D,a)||V[b]-V[a]||D[a]-D[b]||byId(a).nom.localeCompare(byId(b).nom));
+const pc=(V,D,id)=>V[id]+D[id]?Math.round(100*V[id]/(V[id]+D[id]))+" %":"–";
+function rangs(){const cur=moisDe(maintenant()),{V,D}=totaux(cur),o=classer(V,D);
+ const passes=[...new Set(H.map(x=>moisDe(x[0])))].filter(m=>m!==cur).sort().reverse();
+ const medal=["🥇","🥈","🥉"];
+ const pod=passes.map(m=>{const t=totaux(m),r=classer(t.V,t.D).filter(id=>t.V[id]+t.D[id]>0).slice(0,3);
+  return `<li><b>${moisNom(m)}</b> : ${r.map((id,i)=>`${medal[i]} ${byId(id).nom} (${pc(t.V,t.D,id)}, ${t.V[id]}-${t.D[id]})`).join(" · ")}</li>`}).join("");
+ $("v-classement").innerHTML=`<h2>${moisNom(cur)}</h2><p style="color:#bfae86">Classement au meilleur ratio de victoires. Le coach ajoute une victoire ou une défaite à chaque joueur. Tout est remis à zéro chaque mois, le top 3 est gardé.</p>
+ <table class="cl"><tr><th></th><th></th><th>Joueur</th><th>Ratio</th><th>V-D</th><th class="cb"></th></tr>${o.map((id,i)=>`<tr><td class="r">${i+1}</td><td><img src="img/${id}-a.jpg" alt=""></td><td class="n">${byId(id).nom}</td><td><b>${pc(V,D,id)}</b></td><td>${V[id]}-${D[id]}</td><td class="cb"><button data-j="${id}" data-v="1" aria-label="Victoire ${byId(id).nom}" title="Victoire">Victoire</button> <button data-j="${id}" data-v="-1" aria-label="Défaite ${byId(id).nom}">Défaite</button></td></tr>`).join("")}</table>
+ <p class="cb"><button id="annul">Annuler la dernière action</button></p>
+ <h2>Podiums des mois passés</h2>${pod?`<ul class="hist" style="padding-left:18px">${pod}</ul>`:"<p>Pas encore de mois terminé.</p>"}`}
+$("v-classement").onclick=async e=>{if(!coach())return;const b=e.target.closest("button");if(!b)return;
+ if(b.id==="annul"){if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Confirmer l'annulation";return}
+  const l=lien();if(l.u){try{const r=await fetch(l.u+"?a=annuler",{method:"POST",headers:{"Content-Type":"application/json","X-Token":l.t},body:"{}"});if(r.status===401){deco();ouvrirLogin("Session expirée : reconnecte-toi");return}if(!r.ok)return etat("Annulation refusée");recevoir()}catch(x){etat("Hors ligne")}}
+  else{const g=Math.max(0,...H.map(x=>x[3]||0));H=H.filter(x=>(x[3]||0)!==g);localStorage.setItem("volley-pts",JSON.stringify(H));render()}return}
+ if(b.dataset.j)enregistrer([[b.dataset.j,+b.dataset.v]])};
+async function enregistrer(l){const lienv=lien();
+ if(lienv.u){try{const r=await fetch(lienv.u+"?a=pts",{method:"POST",headers:{"Content-Type":"application/json","X-Token":lienv.t},body:JSON.stringify({l})});
+  if(r.status===401){deco();ouvrirLogin("Session expirée : reconnecte-toi");return false}if(!r.ok){etat("Points non enregistrés (erreur serveur)");return false}recevoir()}catch(x){etat("Hors ligne : points non enregistrés");return false}}
+ else{const g=Date.now(),d=maintenant();l.forEach(([j,v])=>H.push([d,j,v,g]));localStorage.setItem("volley-pts",JSON.stringify(H));render()}
+ return true}
+const surTerrain=i=>P.map(p=>p.id).filter(id=>S.pos[id]?.[0]===i);
+function resultats(){const el=$("res"),A=surTerrain(0),B=surTerrain(1);
+ el.innerHTML=mode==="entrainement"&&A.length&&B.length?`<p class="pv">Match terminé ? L'équipe gagnante prend une victoire, l'autre une défaite.</p><div class="resb"><button data-w="a">Équipe A a gagné</button><button data-w="b">Équipe B a gagné</button></div>`
+ :mode==="match"&&A.length?`<p class="pv">Match terminé ? Les joueurs sur le terrain prennent une victoire ou une défaite.</p><div class="resb"><button data-w="a">Victoire</button><button data-w="b">Défaite</button></div>`:""}
+$("res").onclick=async e=>{const b=e.target.closest("button");if(!b||!coach())return;
+ if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Confirmer : "+b.textContent;return}
+ const A=surTerrain(0),B=surTerrain(1),a=b.dataset.w==="a";b.disabled=true;
+ const l=mode==="match"?A.map(id=>[id,a?1:-1]):[...A.map(id=>[id,a?1:-1]),...B.map(id=>[id,a?-1:1])];
+ if(await enregistrer(l))location.hash="classement";else render()};
+// équipes équilibrées : on tire au hasard beaucoup de découpages et on garde au hasard l'un des plus équilibrés
+const mel=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const posteDe=id=>S.role[id][0]||"";
+function equilibrer(ids){const n=ids.length,na=Math.ceil(n/2),tout=[];
+ for(let k=0;k<4000;k++){const m=mel(ids),A=m.slice(0,na),B=m.slice(na),
+   ma=moy(A.map(base)),mb=moy(B.map(base));let sc=Math.abs(ma-mb);
+  for(const q of POSTES){const ca=A.filter(id=>posteDe(id)===q).length,cb=B.filter(id=>posteDe(id)===q).length,t=ca+cb;sc+=Math.max(0,Math.abs(ca-cb)-(t%2))*2}
+  tout.push([sc,A,B])}
+ tout.sort((x,y)=>x[0]-y[0]);const reste=tout.slice(0,Math.max(10,Math.floor(tout.length*.05))),c=reste[Math.floor(Math.random()*reste.length)];
+ return Math.random()<.5?[c[1],c[2]]:[c[2],c[1]]}
+// place une équipe sur un terrain : passeur en 1, réceptionneur en 2, central en 3, pointu en 4, etc.
+const ORDRE_PLACES=[["Passeur",0],["R4",1],["Central",2],["Pointu",3],["R4",4],["Central",5],["Libéro",5]];
+function placer(equipe,t){const libres=[0,1,2,3,4,5],reste=[...equipe],mis=[];
+ for(const [q,z] of ORDRE_PLACES){if(!libres.includes(z))continue;const i=reste.findIndex(id=>posteDe(id)===q);if(i>=0){mis.push([reste.splice(i,1)[0],z]);libres.splice(libres.indexOf(z),1)}}
+ for(const id of reste){if(!libres.length)break;mis.push([id,libres.shift()])}
+ const place=new Set(mis.map(x=>x[0]));equipe.forEach(id=>{if(!place.has(id))delete S.pos[id]});
+ mis.forEach(([id,z])=>{S.pos[id]=[t,...SPOTS[z]]})}
+const presents=()=>{try{const a=JSON.parse(localStorage.getItem("volley-presents"));if(Array.isArray(a))return a.filter(id=>byId(id))}catch(e){}return P.map(p=>p.id)};
+function dialogEq(info){const pr=new Set(presents());
+ $("eq").innerHTML=`<div class="bar2"><b>Équipes équilibrées</b><button type="button" data-x aria-label="Fermer">✕</button></div><p>Qui est là aujourd'hui ?</p><div>${P.map(p=>`<label><input type="checkbox" value="${p.id}" ${pr.has(p.id)?"checked":""}> ${p.nom}</label>`).join("")}</div>
+ <p><button type="button" data-t="1">Tout cocher</button> <button type="button" data-t="0">Tout décocher</button></p><p><button type="button" data-m>${info?"Remélanger":"Mélanger les équipes"}</button></p><p id="eqi">${info||""}</p>`;if(!$("eq").open)$("eq").showModal()}
+$("eqb").onclick=()=>dialogEq();
+$("eq").onclick=e=>{const d=$("eq"),b=e.target.closest("button");if(e.target===d){d.close();return}if(!b)return;
+ if("x" in b.dataset){d.close();return}
+ if(b.dataset.t){d.querySelectorAll("input").forEach(i=>i.checked=b.dataset.t==="1");return}
+ if("m" in b.dataset){const ids=[...d.querySelectorAll("input:checked")].map(i=>i.value);
+  localStorage.setItem("volley-presents",JSON.stringify(ids));
+  if(ids.length<4){$("eqi").textContent="Il faut au moins 4 joueurs.";return}
+  const [A,B]=equilibrer(ids);P.forEach(p=>delete S.pos[p.id]);placer(A,0);placer(B,1);
+  const ma=moy(A.map(base)),mb=moy(B.map(base)),nm=l=>l.map(id=>byId(id).nom).join(", ");
+  const info=`<b>Équipe A</b> (note ${ma.toFixed(1)}) : ${nm(A)}<br><b>Équipe B</b> (note ${mb.toFixed(1)}) : ${nm(B)}`;
+  save();render();dialogEq(info)}};
+function ouvrirLogin(msg){const l=lien(),d=$("lg");
+ d.innerHTML=l.t?`<div class="bar2"><b>Compte coach</b><button type="button" data-x aria-label="Fermer">✕</button></div><p>Connecté : <b>${esc(l.n||"Coach")}</b>. Tu peux modifier les joueurs, les stats et les adversaires.</p><p><button type="button" id="dcx">Se déconnecter</button></p>`
+ :`<form id="lgf"><div class="bar2"><b>Connexion coach</b><button type="button" data-x aria-label="Fermer">✕</button></div><p>Réservé aux coachs : les autres voient tout en lecture seule.</p><input id="cn" placeholder="Nom du coach" aria-label="Nom du coach" autocomplete="username" required><input id="tok" type="password" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password" required><button>Se connecter</button><p id="etat"></p></form>`;
+ if(msg&&$("etat"))$("etat").textContent=msg;if(!d.open)d.showModal();$("cn")?.focus()}
+$("cpt").onclick=()=>ouvrirLogin();
+$("lg").onclick=e=>{const d=$("lg");if(e.target===d||e.target.closest("[data-x]")){d.close();return}
+ if(e.target.id==="dcx"){deco();d.close();recevoir()}};
+$("lg").onsubmit=async e=>{e.preventDefault();const u=lien().u,n=$("cn").value.trim(),m=$("tok").value;
+ $("etat").textContent="Connexion…";
+ try{const r=await fetch(u+"?a=login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({n,m})});
+  if(!r.ok){$("etat").textContent=r.status===401?"Nom ou mot de passe incorrect":r.status===429?"Trop d'essais, réessaie dans 15 minutes":"Erreur serveur";return}
+  const t=(await r.json()).t;localStorage.setItem("volley-serveur",JSON.stringify({u,t,n}));$("lg").close();lecture();recevoir()}
+ catch(x){$("etat").textContent="Serveur injoignable"}};
+lecture();
+ecran();recevoir();
 </script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 </body></html>
